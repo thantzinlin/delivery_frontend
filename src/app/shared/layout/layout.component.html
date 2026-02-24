@@ -1,0 +1,11 @@
+<div class="flex min-h-screen min-h-dvh bg-slate-50 overflow-hidden flex-col">
+  <!-- Header with top nav -->
+  <app-header></app-header>
+
+  <!-- Main Content - mobile: more padding, bottom safe area -->
+  <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 overscroll-contain">
+    <div class="max-w-7xl mx-auto w-full px-4 py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:py-6 lg:px-8 lg:py-8">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

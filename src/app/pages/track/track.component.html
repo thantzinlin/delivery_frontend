@@ -1,0 +1,137 @@
+<div class="min-h-screen min-h-dvh bg-slate-50">
+  <!-- Header - mobile friendly -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white pt-[env(safe-area-inset-top)]">
+    <div class="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <a routerLink="/" class="flex items-center gap-2">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600">
+          <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-bold text-slate-900">DeliveryHub</span>
+      </a>
+      <nav class="flex items-center gap-4">
+        <a routerLink="/" class="text-sm font-medium text-slate-600 hover:text-primary-600">Home</a>
+        <a routerLink="/login" class="text-sm font-medium text-slate-600 hover:text-primary-600">Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-4 py-8 sm:py-12 sm:px-6 lg:px-8 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+    <div class="text-center">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Track Your Order</h1>
+      <p class="mt-2 text-sm sm:text-base text-slate-600">Enter your order number to see delivery status</p>
+    </div>
+
+    <div class="mt-6 sm:mt-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-8 shadow-sm">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col sm:flex-row gap-3">
+        <input
+          formControlName="orderNumber"
+          type="text"
+          placeholder="e.g. ORD-20260223-00001"
+          class="flex-1 rounded-xl border border-slate-300 px-4 py-3.5 text-base text-slate-900 placeholder-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 min-h-[48px]"
+        />
+        <button
+          type="submit"
+          [disabled]="loading"
+          class="rounded-xl bg-primary-600 px-6 py-3.5 font-semibold text-white hover:bg-primary-700 disabled:opacity-70 min-h-[48px] active:scale-[0.98]">
+          {{ loading ? 'Searching...' : 'Track' }}
+        </button>
+      </form>
+      @if (f['orderNumber'].invalid && f['orderNumber'].touched) {
+        <p class="mt-2 text-sm text-red-600">Please enter a valid order number</p>
+      }
+    </div>
+
+    @if (error) {
+      <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+        {{ error }}
+      </div>
+    }
+
+    @if (order && !error) {
+      <div class="mt-8 space-y-6">
+        <!-- Order summary -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-slate-600">Order Number</p>
+              <p class="text-xl font-bold text-slate-900">{{ order.orderNumber }}</p>
+            </div>
+            <span
+              class="rounded-full px-4 py-2 text-sm font-medium"
+              [ngClass]="{
+                'bg-amber-100 text-amber-800': order.status === 'PENDING' || order.status === 'ACCEPTED',
+                'bg-blue-100 text-blue-800': order.status === 'PICKED_UP' || order.status === 'IN_TRANSIT',
+                'bg-green-100 text-green-800': order.status === 'DELIVERED',
+                'bg-slate-100 text-slate-800': order.status === 'CANCELLED'
+              }">
+              {{ statusLabel(order.status) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Status timeline -->
+        @if (order.status !== 'CANCELLED') {
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-semibold text-slate-900">Delivery Progress</h3>
+            <div class="mt-6 space-y-4">
+              @for (step of statusSteps(); track step.key) {
+                <div class="flex items-start gap-4">
+                  <div
+                    class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-medium"
+                    [ngClass]="{
+                      'bg-primary-600 text-white': step.done || step.current,
+                      'bg-slate-200 text-slate-500': !step.done && !step.current
+                    }">
+                    @if (step.done) {
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                      </svg>
+                    } @else if (step.current) {
+                      <span class="h-2.5 w-2.5 rounded-full bg-white ring-2 ring-primary-300"></span>
+                    }
+                  </div>
+                  <div class="flex-1 pb-4">
+                    <p class="font-medium text-slate-900" [class.text-primary-600]="step.current">{{ step.label }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Addresses -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-semibold text-slate-900">Pickup</h3>
+            <p class="mt-2 text-slate-600">{{ order.pickupAddress }}</p>
+            @if (order.pickupContact) {
+              <p class="mt-1 text-sm text-slate-500">{{ order.pickupContact }}</p>
+            }
+            @if (order.pickupPhone) {
+              <p class="text-sm text-slate-500">{{ order.pickupPhone }}</p>
+            }
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-semibold text-slate-900">Delivery</h3>
+            <p class="mt-2 text-slate-600">{{ order.deliveryAddress }}</p>
+            @if (order.deliveryContact) {
+              <p class="mt-1 text-sm text-slate-500">{{ order.deliveryContact }}</p>
+            }
+            @if (order.deliveryPhone) {
+              <p class="text-sm text-slate-500">{{ order.deliveryPhone }}</p>
+            }
+          </div>
+        </div>
+
+        @if (order.deliveryCompanyName) {
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-slate-600">Delivered by</p>
+            <p class="font-semibold text-slate-900">{{ order.deliveryCompanyName }}</p>
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>

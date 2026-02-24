@@ -1,0 +1,86 @@
+<div class="mx-auto w-full max-w-3xl">
+  <div class="mb-6">
+    <h1 class="text-xl font-semibold text-gray-800 sm:text-2xl">Create Delivery Order</h1>
+    <p class="mt-1 text-sm text-gray-600">Submit a new delivery order. A delivery service will accept and fulfill it.</p>
+  </div>
+
+  @if (error) {
+    <div class="mb-4 rounded-r-lg border-l-4 border-red-500 bg-red-50 p-3 text-sm text-red-700 sm:p-4" role="alert">
+      {{ error }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label for="pickupAddress" class="block text-sm font-medium text-gray-700">Pickup address *</label>
+        <textarea id="pickupAddress" formControlName="pickupAddress" rows="2"
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"></textarea>
+        @if (f['pickupAddress'].invalid && f['pickupAddress'].touched) {
+          <p class="mt-1 text-xs text-red-600">Pickup address is required.</p>
+        }
+      </div>
+      <div>
+        <label for="pickupContact" class="block text-sm font-medium text-gray-700">Pickup contact</label>
+        <input id="pickupContact" formControlName="pickupContact" type="text"
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm" />
+      </div>
+      <div>
+        <label for="pickupPhone" class="block text-sm font-medium text-gray-700">Pickup phone</label>
+        <input id="pickupPhone" formControlName="pickupPhone" type="text"
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm" />
+      </div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label for="deliveryAddress" class="block text-sm font-medium text-gray-700">Delivery address *</label>
+        <textarea id="deliveryAddress" formControlName="deliveryAddress" rows="2"
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"></textarea>
+        @if (f['deliveryAddress'].invalid && f['deliveryAddress'].touched) {
+          <p class="mt-1 text-xs text-red-600">Delivery address is required.</p>
+        }
+      </div>
+      <div>
+        <label for="deliveryContact" class="block text-sm font-medium text-gray-700">Delivery contact</label>
+        <input id="deliveryContact" formControlName="deliveryContact" type="text"
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm" />
+      </div>
+      <div>
+        <label for="deliveryPhone" class="block text-sm font-medium text-gray-700">Delivery phone</label>
+        <input id="deliveryPhone" formControlName="deliveryPhone" type="text"
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm" />
+      </div>
+    </div>
+    <div>
+      <label for="packageDescription" class="block text-sm font-medium text-gray-700">Package description</label>
+      <input id="packageDescription" formControlName="packageDescription" type="text"
+        class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm" />
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="packageWeightKg" class="block text-sm font-medium text-gray-700">Weight (kg)</label>
+        <input id="packageWeightKg" formControlName="packageWeightKg" type="number" step="0.01" min="0"
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm" />
+      </div>
+      <div>
+        <label for="deliveryFee" class="block text-sm font-medium text-gray-700">Delivery fee</label>
+        <input id="deliveryFee" formControlName="deliveryFee" type="number" step="0.01" min="0"
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm" />
+      </div>
+    </div>
+    <div>
+      <label for="specialInstructions" class="block text-sm font-medium text-gray-700">Special instructions</label>
+      <textarea id="specialInstructions" formControlName="specialInstructions" rows="2"
+        class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm"></textarea>
+    </div>
+    <div class="flex gap-3 pt-2">
+      <button type="submit" [disabled]="loading"
+        class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-70">
+        {{ loading ? 'Creating...' : 'Create Order' }}
+      </button>
+      <a routerLink="/dashboard/store/orders" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>

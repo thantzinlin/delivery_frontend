@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  body {
+    @apply font-sans text-gray-800 antialiased;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+  }
+}
+
+/* Touch-friendly: min 44px tap targets */
+@layer utilities {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
